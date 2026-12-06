@@ -24,7 +24,7 @@ def read_case(path: Path, id: str) -> Case:
 
 
 # Groups for optional labs: in the package, but only run when asked for.
-OPT_IN_GROUPS = {"tuples"}
+OPT_IN_GROUPS = {"tuples", "first_class_funcs_basic", "first_class_funcs_tuples"}
 
 
 def corpus_group(group: str) -> list[Case]:
@@ -54,5 +54,21 @@ def cc26() -> Iterable[Case]:
     ]
 
 
-PROVIDERS = {"corpus": corpus, "cc26": cc26, "tuples": tuples}
+def first_class_funcs_basic() -> Iterable[Case]:
+    """cases/first_class_funcs_basic: the first-class functions extension, no tuples."""
+    return corpus_group("first_class_funcs_basic")
+
+
+def first_class_funcs_tuples() -> Iterable[Case]:
+    """cases/first_class_funcs_tuples: needs RUNTIME or LINK, as tuples does."""
+    return corpus_group("first_class_funcs_tuples")
+
+
+PROVIDERS = {
+    "corpus": corpus,
+    "cc26": cc26,
+    "tuples": tuples,
+    "first_class_funcs_basic": first_class_funcs_basic,
+    "first_class_funcs_tuples": first_class_funcs_tuples,
+}
 DEFAULT = ["corpus", "cc26"]  # fuzzers and optional labs are opt-in

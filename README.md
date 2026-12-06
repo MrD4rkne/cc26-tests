@@ -89,6 +89,23 @@ total. With a bigger heap the collector never runs, and a broken one still
 passes. Pass a small heap to your compiler, e.g.
 `COMPILER="uv run compiler.py --heap-size 64 {src} -o {out}"`.
 
+## Extension: first-class functions
+
+Two opt-in groups for the first-class functions extension (functions assigned to
+variables, passed as `Callable[[...], T]` arguments, returned, called as `f(x)(y)`).
+Every case starts with `from typing import Callable`, which your compiler must accept
+or ignore.
+
+- `first_class_funcs_basic`: no tuples. Link as for the core labs.
+- `first_class_funcs_tuples`: functions in tuples and tuples live across indirect
+  calls. Needs tuples, so link as in [Lab 7](#lab-7-tuples).
+
+```sh
+CT_PROVIDERS=corpus,cc26,first_class_funcs_basic uv run pytest --pyargs cc26_tests
+CT_PROVIDERS=corpus,cc26,first_class_funcs_basic,first_class_funcs_tuples \
+  LINK="./build.sh {asm} {exe}" uv run pytest --pyargs cc26_tests
+```
+
 ## Use the cases in your own tests
 
 `cases()` is plain data, e.g. for per-pass interpreter checks:
@@ -111,13 +128,13 @@ pytest plugin / custom CLI options are needed.
 pyproject.toml            deps: pytest (xdist optional); build backend uv_build or hatchling (ship every file, incl. .in/.out — not setuptools)
 src/cc26_tests/
   __init__.py             Case, cases()
-  providers.py            PROVIDERS registry + corpus/tuples/cc26 providers
+  providers.py            PROVIDERS registry + corpus/tuples/first_class_funcs_*/cc26 providers
   fuzz_<name>.py          one module per generator (later)
   run.py                  oracle (CPython) + compile/link/run, each with a timeout
   conftest.py             collect_ignore_glob = ["cases/*"]
   test_e2e.py             compile + link + run every selected case
   test_corpus.py          no compiler needed: oracle runs on every case; agrees with .out where one exists
-  cases/<group>/NAME.py [.in] [.out]   groups: var, if, loops, fun (cc26 chapters); tuples (opt-in)
+  cases/<group>/NAME.py [.in] [.out]   groups: var, if, loops, fun (cc26 chapters); tuples, first_class_funcs_basic, first_class_funcs_tuples (opt-in)
 ```
 
 ## Case and providers
@@ -138,6 +155,8 @@ PROVIDERS = {
     "corpus": corpus,
     "cc26": cc26,
     "tuples": tuples,
+    "first_class_funcs_basic": first_class_funcs_basic,
+    "first_class_funcs_tuples": first_class_funcs_tuples,
 }  # + "fuzz_arith": fuzz_arith.cases when one exists
 DEFAULT = ["corpus", "cc26"]  # fuzzers and optional labs opt-in
 ```
@@ -148,6 +167,9 @@ registry: `cases()` is just data, parametrize over your own list in your own tes
 - `corpus`: `cases/` in this package, minus the opt-in groups.
 - `tuples`: `cases/tuples/`, the optional lab 7 (ids `corpus/tuples/name`). Opt-in, see
   [Lab 7](#lab-7-tuples); `test_corpus.py` still checks these cases.
+- `first_class_funcs_basic`, `first_class_funcs_tuples`: the first-class functions
+  extension, without and with tuples. Opt-in, see
+  [Extension: first-class functions](#extension-first-class-functions).
 - `cc26`: `$CC26/tests/<chapter>_tests/*.py` minus `runtime.py`, `run_tests.py`; id
   `cc26/<group>/name`, group = folder minus `_tests`, same names as the corpus so `-k` spans both. Referenced
   by path, never copied (EOC licence).
