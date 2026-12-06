@@ -106,6 +106,26 @@ CT_PROVIDERS=corpus,cc26,first_class_funcs_basic,first_class_funcs_tuples \
   LINK="./build.sh {asm} {exe}" uv run pytest --pyargs cc26_tests
 ```
 
+## Extension: more than six arguments
+
+Three opt-in groups for the more-than-six-arguments extension. Cases are black-box,
+so they fit both the stack variant and the tuple variant (arguments past the fifth
+packed into one tuple). No case has more than 55 arguments, since a tuple holds at most 50.
+
+- `many_args_basic`: ints and bools only. The tuple variant needs tuples, so link as in
+  [Lab 7](#lab-7-tuples) if you took it.
+- `many_args_tuples`: tuples past the sixth argument, kept alive across collections.
+  Link as in [Lab 7](#lab-7-tuples).
+- `many_args_first_class`: indirect calls and `Callable` values past the sixth argument.
+  Needs the first-class functions extension too; with the tuple variant also
+  functions in tuples, so link as in [Lab 7](#lab-7-tuples).
+
+```sh
+CT_PROVIDERS=corpus,cc26,many_args_basic uv run pytest --pyargs cc26_tests
+CT_PROVIDERS=corpus,cc26,many_args_basic,many_args_tuples,many_args_first_class \
+  LINK="./build.sh {asm} {exe}" uv run pytest --pyargs cc26_tests
+```
+
 ## Use the cases in your own tests
 
 `cases()` is plain data, e.g. for per-pass interpreter checks:
@@ -128,13 +148,13 @@ pytest plugin / custom CLI options are needed.
 pyproject.toml            deps: pytest (xdist optional); build backend uv_build or hatchling (ship every file, incl. .in/.out — not setuptools)
 src/cc26_tests/
   __init__.py             Case, cases()
-  providers.py            PROVIDERS registry + corpus/tuples/first_class_funcs_*/cc26 providers
+  providers.py            PROVIDERS registry + corpus/tuples/first_class_funcs_*/many_args_*/cc26 providers
   fuzz_<name>.py          one module per generator (later)
   run.py                  oracle (CPython) + compile/link/run, each with a timeout
   conftest.py             collect_ignore_glob = ["cases/*"]
   test_e2e.py             compile + link + run every selected case
   test_corpus.py          no compiler needed: oracle runs on every case; agrees with .out where one exists
-  cases/<group>/NAME.py [.in] [.out]   groups: var, if, loops, fun (cc26 chapters); tuples, first_class_funcs_basic, first_class_funcs_tuples (opt-in)
+  cases/<group>/NAME.py [.in] [.out]   groups: var, if, loops, fun (cc26 chapters); tuples, first_class_funcs_*, many_args_* (opt-in)
 ```
 
 ## Case and providers
@@ -157,6 +177,9 @@ PROVIDERS = {
     "tuples": tuples,
     "first_class_funcs_basic": first_class_funcs_basic,
     "first_class_funcs_tuples": first_class_funcs_tuples,
+    "many_args_basic": many_args_basic,
+    "many_args_tuples": many_args_tuples,
+    "many_args_first_class": many_args_first_class,
 }  # + "fuzz_arith": fuzz_arith.cases when one exists
 DEFAULT = ["corpus", "cc26"]  # fuzzers and optional labs opt-in
 ```
@@ -170,6 +193,9 @@ registry: `cases()` is just data, parametrize over your own list in your own tes
 - `first_class_funcs_basic`, `first_class_funcs_tuples`: the first-class functions
   extension, without and with tuples. Opt-in, see
   [Extension: first-class functions](#extension-first-class-functions).
+- `many_args_basic`, `many_args_tuples`, `many_args_first_class`: the
+  more-than-six-arguments extension, see
+  [Extension: more than six arguments](#extension-more-than-six-arguments).
 - `cc26`: `$CC26/tests/<chapter>_tests/*.py` minus `runtime.py`, `run_tests.py`; id
   `cc26/<group>/name`, group = folder minus `_tests`, same names as the corpus so `-k` spans both. Referenced
   by path, never copied (EOC licence).
