@@ -24,7 +24,14 @@ def read_case(path: Path, id: str) -> Case:
 
 
 # Groups for optional labs: in the package, but only run when asked for.
-OPT_IN_GROUPS = {"tuples", "first_class_funcs_basic", "first_class_funcs_tuples"}
+OPT_IN_GROUPS = {
+    "tuples",
+    "first_class_funcs_basic",
+    "first_class_funcs_tuples",
+    "many_args_basic",
+    "many_args_tuples",
+    "many_args_first_class",
+}
 
 
 def corpus_group(group: str) -> list[Case]:
@@ -64,11 +71,29 @@ def first_class_funcs_tuples() -> Iterable[Case]:
     return corpus_group("first_class_funcs_tuples")
 
 
+def many_args_basic() -> Iterable[Case]:
+    """cases/many_args_basic: ints, bools; the tuple variant needs RUNTIME or LINK."""
+    return corpus_group("many_args_basic")
+
+
+def many_args_tuples() -> Iterable[Case]:
+    """cases/many_args_tuples: tuples past the sixth argument; needs RUNTIME or LINK."""
+    return corpus_group("many_args_tuples")
+
+
+def many_args_first_class() -> Iterable[Case]:
+    """cases/many_args_first_class: first-class functions; RUNTIME or LINK too."""
+    return corpus_group("many_args_first_class")
+
+
 PROVIDERS = {
     "corpus": corpus,
     "cc26": cc26,
     "tuples": tuples,
     "first_class_funcs_basic": first_class_funcs_basic,
     "first_class_funcs_tuples": first_class_funcs_tuples,
+    "many_args_basic": many_args_basic,
+    "many_args_tuples": many_args_tuples,
+    "many_args_first_class": many_args_first_class,
 }
 DEFAULT = ["corpus", "cc26"]  # fuzzers and optional labs are opt-in
